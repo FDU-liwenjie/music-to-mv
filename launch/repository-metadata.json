@@ -1,0 +1,5 @@
+{
+  "description": "Turn a song into an editable Blender music video. A Codex skill for reviewed lyrics, directed motion and frame-accurate renders.",
+  "topics": ["blender", "music-video", "motion-graphics", "codex", "agent-skills", "creative-coding", "animation", "lyrics", "video-editing"],
+  "social_preview": "gallery/social-preview.jpg"
+}

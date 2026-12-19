@@ -1,28 +1,53 @@
 # Music to MV
 
-Make a motion-graphics music video from your own recording. Start by listening and correcting the lyrics. Then choose what a phrase should look like, watch a short cut with the original audio, and revise the timing or the artwork. The deliverables include a video, an editable motion score and a native Blender scene.
+**Make a music video. Keep the edit.**
 
-| Narrative MV · The Red Coat | Lyric visual · Phase Difference |
+A Codex skill for turning your recording into a directed music video, with reviewed lyrics, an editable motion score and a native Blender scene. Choose a small story or a visual reading of a phrase, review a short cut, then change the timing, artwork or camera.
+
+[![Watch the 30-second Music to MV demo](gallery/launch-poster.jpg)](gallery/launch-demo.mp4)
+
+**[Watch the 30-second demo](gallery/launch-demo.mp4)** · [Try an example](#try-an-example) · [Install the skill](#install-the-skill) · [Read the workflow](references/first-video.md)
+
+## Two ways to read a song
+
+| Tell a small story | Give a phrase a visible action |
 | --- | --- |
-| ![A red coat changes hands as a train passes](gallery/mg-rain-station.webp) | ![Two synchronized hands separate into different rhythms](gallery/mg-out-of-time.webp) |
-| Two passengers meet on a platform. The camera moves in until both hands touch the coat. When the train clears the frame, only one passenger remains. [Open the example](examples/mg-rain-station/) | Watch two clock hands start together and fall out of step. The camera keeps both dials visible so you can see exactly when their rhythms separate. [Open the example](examples/mg-out-of-time/) |
+| ![Two passengers pass a red coat before a train crosses the frame](gallery/mg-rain-station.webp) | ![Two clock hands start together, then fall out of step](gallery/mg-out-of-time.webp) |
+| **The Red Coat.** Establish the distance, move in for the handoff, then let the passing train reveal what changed. [Editable example](examples/mg-rain-station/) | **Phase Difference.** Keep a common reference while two hands separate into different rhythms. [Editable example](examples/mg-out-of-time/) |
 
-The public previews loop silently. Both example projects can render with the bundled original instrumental. Personal productions use the recording and lyric language you supply.
+These examples use an original instrumental that you can synthesize locally. The previews above loop silently. The trailer includes a real keyframe edit and a before/after render; [see how it was made](launch/README.md).
 
-## Make a video with the skill
+## What stays editable
 
-Attach an audio file in a new Codex chat and invoke `$music-to-mv`. Try this prompt.
+| File | What you can change |
+| --- | --- |
+| `motion.json` | Subjects, shapes, paths, cue boundaries, colors and camera keys, timed in seconds. |
+| `scene.blend` | Native geometry, materials, camera and animation curves in Blender. |
+| `project.json` | Recording, shot ranges and reviewed lyric cues. |
+| MP4 + optional SRT | A finished cut and a subtitle file when the project includes lyrics. |
 
-> Use $music-to-mv with this song. Show me the timed lyrics first. For the chorus, pitch both a small story and a direct visual reading of the same line. I want the verse to feel composed and the chorus to feel obsessive. Let me watch a short cut with the original recording before we make the full video.
+New projects begin with a geometric study. Direct the subjects, gestures and pacing for your song, then rebuild the scene. You can also refine the `.blend` by hand and save it as a separate variant. [Motion score reference](scripts/MOTION.md)
 
-1. **Review the song.** Import LRC or SRT, paste text you found, or run local transcription. Listen to any numbered line and correct its words or times. The instrumental passages stay free of text.
-2. **Choose the reading.** A narrative MV follows a person or an object through a change. A lyric visual gives the line a visible subject and action. Either can be romantic, sad, restrained or energetic.
-3. **Shape the motion.** Choose a surface and then describe the behavior. A restrained verse might hold one shape in a large area of empty space. An obsessive chorus might repeat the same gesture three times, each time a little further out of register. Rhythm, color, framing and material are separate decisions. [Direction guide](references/direction.md)
-4. **Review a short cut.** Listen for the exact moment the action lands. A chorus entrance can trigger an impact while the lyric still waits for the singer's first word. After approval, extend the score and export the MP4, SRT, motion score and Blender scene.
+## Try an example
 
-## Install
+**Prerequisites:** Git, Node.js 20+, Python 3.10+, Blender 4.5 LTS, FFmpeg and ffprobe. These shell commands work on macOS and Linux. Install Blender on your PATH, in a standard macOS Applications folder, or set `BLENDER_BIN` to its executable.
 
-Install Blender 4.5 LTS, Node.js 20 or newer, Python 3.10 or newer and FFmpeg with ffprobe. Use a font that covers the lyrics. Run the following commands in a terminal.
+```sh
+git clone https://github.com/FDU-liwenjie/music-to-mv.git
+cd music-to-mv
+npm ci
+python3 examples/night-train/make_audio.py
+
+# Inspect a frame before rendering a short cut.
+node render/cli.mjs examples/mg-rain-station/project.json outputs/frame.png --start 4
+node render/cli.mjs examples/mg-rain-station/project.json outputs/first-cut.mp4 --duration 4 --width 960 --height 540 --fps 24
+```
+
+Open `outputs/frame.png` and `outputs/first-cut.mp4`. To try the other example, replace `mg-rain-station` with `mg-out-of-time`. The supplied scenes run for 12 seconds; render the full example by omitting `--duration`.
+
+## Install the skill
+
+If you already cloned the repository above, move that folder into your personal skills directory. Otherwise:
 
 ```sh
 mkdir -p ~/.agents/skills
@@ -31,42 +56,31 @@ cd ~/.agents/skills/music-to-mv
 npm ci
 ```
 
-If you already keep personal skills under `~/.codex/skills`, use that directory instead. A GitHub ZIP download also works. Rename the extracted folder containing `SKILL.md` to `music-to-mv`, place it in the skills directory, and run `npm ci` inside it. Set `BLENDER_BIN` to the executable path for a custom Blender installation.
+If your personal skills live under `~/.codex/skills`, use that directory instead. A ZIP download works too: name the extracted folder containing `SKILL.md` as `music-to-mv` and place it in your skills directory.
 
-Optional local transcription uses faster-whisper. In a Python virtual environment, run `python -m pip install -r requirements-asr.txt` and use that interpreter to run `tools/lyrics.py transcribe`. The first model download requires internet access. You can also provide your own timed lyrics. [Lyrics, corrections and audio accents](tools/README.md)
+Open a new Codex chat, attach your recording and try:
 
-## Try a scene
+> Use $music-to-mv with this recording. Review the timed lyrics first. For one phrase, show me a small story and a direct visual interpretation. Let me watch a short cut with the original audio before we make the full video. Keep the Blender scene editable.
 
-Run these commands from the repository root. The first synthesizes the original practice recording. The second exports one frame. The last two render the narrative and lyric-visual examples.
+For an instrumental, ask for a wordless sequence. Your own productions keep the recording and lyric language you provide.
 
-```sh
-python3 examples/night-train/make_audio.py
-node render/cli.mjs examples/mg-rain-station/project.json outputs/station.png --start 3
-node render/cli.mjs examples/mg-rain-station/project.json outputs/station.mp4 --width 960 --height 540 --fps 24
-node render/cli.mjs examples/mg-out-of-time/project.json outputs/out-of-time.mp4 --width 960 --height 540 --fps 24
-```
+## Work one phrase at a time
 
-## Start from your recording
+1. **Review the words and timing.** Import LRC/SRT, supply your lyrics, or use optional local transcription. Correct uncertain lines before directing the picture.
+2. **Choose the action.** Describe a subject, a gesture and what changes. A repeated chorus can advance the same action.
+3. **Watch a short cut.** Check the sung entrance, the strongest pose and the following rest with the recording.
+4. **Revise and export.** Adjust the score, rebuild the scene and render again. Keep hand-edited Blender variants under separate filenames.
 
-```sh
-python3 scripts/new_project.py "/path/to/song.wav" "/path/to/my-mv" --mode narrative
-```
+The bundled instrumental examples need no paid API. Optional local transcription uses faster-whisper and a downloaded model. [Lyrics and audio tools](tools/README.md) · [Visual direction](references/direction.md) · [Native Blender workflow](references/blender.md)
 
-Choose `--mode lyric-visual` for direct interpretation. The new project includes a starter motion score and an editable Blender scene. The starter finds low-frequency accents in the recording and uses nearby ones to time changes of movement. Once you have the reviewed lyrics, replace the starter shapes with the subjects of the song. Rebuild the scene and render a preview.
+## Share what you make
 
-```sh
-python3 scripts/build_mg.py "/path/to/my-mv/motion.json" --output "/path/to/my-mv/scene.blend"
-node render/cli.mjs "/path/to/my-mv/project.json" "/path/to/my-mv/preview.mp4" --start 0 --duration 4
-```
+[Show a result or report a problem](https://github.com/FDU-liwenjie/music-to-mv/issues/new?template=feedback.yml). A frame, the command you ran and one thing you wanted to change are useful starting points. Share only recordings and assets you have permission to publish.
 
-**Edit timing in seconds.** `motion.json` holds cues, paths, colors, layer order, camera framing and animation keys. Blender evaluates the curves, fills and moving shapes. `project.json` points to the original recording and stores shot ranges and timed lyrics. FFmpeg encodes the picture and sound. After updating a lyric in the project, render the video again. After changing a shape in the score, rebuild the Blender scene first. You can also edit the .blend directly and render from it. Save hand-edited variants under a new filename before rebuilding from the score. [Motion score reference](scripts/MOTION.md) · [Native Blender workflow](references/blender.md)
+If this fits your workflow, **Star the repository** to keep it handy. Feedback and reproducible examples help shape the next version.
 
-## Earlier work
+## Gallery, credits and use
 
-| *Under Mount Fuji* · Pixel art | *Last Summer* · Risograph | *Last Summer* · Watercolor |
-| --- | --- | --- |
-| ![Two people meet on a snowy street below the mountain](gallery/fuji-pixel.jpg) | ![Hanging heart posters in overlapping spot colors](gallery/summer-riso.jpg) | ![An envelope and letters painted with a loose red wash](gallery/summer-watercolor.jpg) |
+[Earlier pixel, print, watercolor and three-dimensional studies](gallery/README.md) show other treatments. The shot-by-shot review process draws on [Anything2Explainer](https://github.com/Vincentwei1021/anything2explainer); earlier print and watercolor studies also drew on [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar).
 
-The last two stills use the same song. Compare the hard edges of the print with the translucent brushwork in the watercolor. The gallery also includes editable photographic, paper-cut and three-dimensional studies. [Gallery and credits](gallery/README.md)
-
-The shot-by-shot editing and review process draws on [Anything2Explainer](https://github.com/Vincentwei1021/anything2explainer). The earlier print and watercolor studies also drew on [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar).
+Third-party music, fonts, tools and source materials retain their own terms. This repository currently has no project-wide `LICENSE` file; [ask the maintainer](https://github.com/FDU-liwenjie/music-to-mv/issues) about reuse terms. The trailer's supplied soundtrack is separate from the examples' reproducible practice instrumental.

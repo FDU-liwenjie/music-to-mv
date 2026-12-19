@@ -17,3 +17,6 @@ projects/
 *.mp4
 *.mov
 *.blend[0-9]*
+
+# The public launch film is intentionally versioned; personal recordings stay ignored.
+!gallery/launch-demo.mp4

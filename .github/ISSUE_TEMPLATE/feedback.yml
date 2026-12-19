@@ -1,0 +1,28 @@
+name: Share a result or ask for help
+description: Show a cut, report a problem, or tell us what you want to direct next.
+title: "[Feedback]: "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What would you like to share?
+      options:
+        - A result or example
+        - A rendering or setup problem
+        - A workflow suggestion
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What did you try?
+      description: Include the example, command, operating system and Blender version when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you want to change?
+      description: A screenshot or short clip helps. Share only media you have permission to publish; remove personal information and credentials from logs.
+    validations:
+      required: true
